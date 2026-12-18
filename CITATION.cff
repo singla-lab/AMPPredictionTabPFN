@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite both the software and the article below."
+message: "If you use this software, please cite both the software and the preprint below."
 title: "AMPPredictionTabPFN: in-context learning with tabular foundation models for multilabel antimicrobial prediction"
 abstract: >-
   Sequence-only multi-activity antimicrobial peptide prediction on the ESCAPE
@@ -36,8 +36,7 @@ keywords:
   - ESCAPE benchmark
   - assay prioritization
 
-# TODO: the article is under review. Fill in journal, year, volume and DOI on
-# acceptance, and update `message:` above if a preprint is posted first.
+# The article is under review. Update type/journal/volume/DOI on acceptance.
 preferred-citation:
   type: article
   title: "In-Context Learning with Tabular Foundation Models and Problem Transformations for Multilabel Antimicrobial Prediction"
@@ -55,5 +54,9 @@ preferred-citation:
     - family-names: Singla
       given-names: Jitin
   year: 2026
-  doi: "TBD"
-  url: "TBD"
+  journal: "arXiv"
+  url: "https://arxiv.org/abs/2608.30337"
+  identifiers:
+    - type: other
+      value: "arXiv:2608.30337"
+      description: "arXiv preprint"
