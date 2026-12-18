@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite both the software and the preprint below."
-title: "AMPPredictionTabPFN: tabular in-context learning for multi-activity antimicrobial peptide profiling"
+message: "If you use this software, please cite both the software and the article below."
+title: "AMPPredictionTabPFN: in-context learning with tabular foundation models for multilabel antimicrobial prediction"
 abstract: >-
   Sequence-only multi-activity antimicrobial peptide prediction on the ESCAPE
   benchmark: 330 interpretable sequence descriptors paired with TabPFN, compared
@@ -10,11 +10,11 @@ type: software
 license: MIT
 repository-code: "https://github.com/singla-lab/AMPPredictionTabPFN"
 authors:
-  - family-names: Kumar
-    given-names: Raunak
-    affiliation: "Department of Electronics and Communication Engineering, Indian Institute of Technology Roorkee"
   - family-names: Pal
     given-names: Anuj
+    affiliation: "Department of Electronics and Communication Engineering, Indian Institute of Technology Roorkee"
+  - family-names: Kumar
+    given-names: Raunak
     affiliation: "Department of Electronics and Communication Engineering, Indian Institute of Technology Roorkee"
   - family-names: Solanki
     given-names: Dhruvi
@@ -36,15 +36,16 @@ keywords:
   - ESCAPE benchmark
   - assay prioritization
 
-# TODO: fill in once the preprint is posted.
+# TODO: the article is under review. Fill in journal, year, volume and DOI on
+# acceptance, and update `message:` above if a preprint is posted first.
 preferred-citation:
   type: article
-  title: "Coarse composition suffices: tabular in-context learning for multi-activity antimicrobial peptide profiling"
+  title: "In-Context Learning with Tabular Foundation Models and Problem Transformations for Multilabel Antimicrobial Prediction"
   authors:
-    - family-names: Kumar
-      given-names: Raunak
     - family-names: Pal
       given-names: Anuj
+    - family-names: Kumar
+      given-names: Raunak
     - family-names: Solanki
       given-names: Dhruvi
     - family-names: Pareek
@@ -53,7 +54,6 @@ preferred-citation:
       given-names: Juhi
     - family-names: Singla
       given-names: Jitin
-  journal: bioRxiv
   year: 2026
   doi: "TBD"
   url: "TBD"

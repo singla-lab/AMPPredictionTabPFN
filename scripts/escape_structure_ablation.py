@@ -94,7 +94,10 @@ def infer(model, X, M, device, bs=64):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", default="cuda:0")
+    # torch.device() rejects "auto", so resolve it here instead.
+    ap.add_argument("--device", type=str,
+                    default="cuda" if torch.cuda.is_available() else "cpu",
+                    help="Torch device. Defaults to cuda when one is visible, else cpu. Pass an explicit 'cuda:N' to pin one card on a shared host.")
     ap.add_argument("--img_size", type=int, default=224)
     ap.add_argument("--batch_size", type=int, default=64)
     ap.add_argument("--seed", type=int, default=42)

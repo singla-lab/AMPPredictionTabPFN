@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amptabpfn"
-version = "1.0.0"
-description = "Tabular in-context learning for multi-activity antimicrobial peptide profiling"
+version = "1.1.0"
+description = "In-context learning with tabular foundation models and problem transformations for multilabel antimicrobial prediction"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "Raunak Kumar" },
   { name = "Anuj Pal" },
+  { name = "Raunak Kumar" },
   { name = "Dhruvi Solanki" },
   { name = "Parikshit Pareek" },
   { name = "Juhi Singh" },
@@ -23,6 +23,7 @@ keywords = [
   "tabular foundation models",
   "TabPFN",
   "ESCAPE benchmark",
+  "assay prioritization",
 ]
 
 [project.urls]

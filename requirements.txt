@@ -26,6 +26,29 @@ mlflow==3.14.0
 
 pytest==9.1.1
 
-# Optional. Only needed if you import the vendored external/escape/dataset.py
-# directly; scripts/escape_inference.py does its own preprocessing.
+# ---------------------------------------------------------------------------
+# Optional extras. Nothing in the main benchmark needs these; each is required
+# by exactly one analysis.
+# ---------------------------------------------------------------------------
+
+# Tree-ensemble baselines (scripts/tree_baselines_*.py). The random forest comes
+# from scikit-learn above. CPU only -- see the note in tree_baselines_xgboost.py:
+# the CUDA-enabled xgboost 3.2.0 wheel aborts on any multiclass objective when
+# CUDA_VISIBLE_DEVICES is empty, so the label-powerset arm needs the CPU build.
+# Install `xgboost-cpu==3.2.0` instead of `xgboost==3.2.0` for a CPU-only box.
+# xgboost==3.2.0
+# catboost==1.2.10
+
+# Per-descriptor direction analysis (scripts/descriptor_direction.py), for the
+# Benjamini-Hochberg FDR correction over the 330 x 4 univariate tests.
+# statsmodels==0.14.6
+
+# End-to-end pipeline timing (scripts/pipeline_timing.py), which re-measures
+# feature extraction from raw sequence. Not needed to reproduce any accuracy
+# number -- the computed matrices ship in data/final/.
+# transformers==5.20.2
+# modlamp==4.3.3
+
+# Only needed if you import the vendored external/escape/dataset.py directly;
+# scripts/escape_inference.py does its own preprocessing.
 # torchvision

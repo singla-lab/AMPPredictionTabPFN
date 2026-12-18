@@ -187,7 +187,10 @@ def score(df, maps_dir, args, device, tag):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=["modality_check", "test_subset"], required=True)
-    ap.add_argument("--device", type=str, default="cuda:0")
+    # torch.device() rejects "auto", so resolve it here instead.
+    ap.add_argument("--device", type=str,
+                    default="cuda" if torch.cuda.is_available() else "cpu",
+                    help="Torch device. Defaults to cuda when one is visible, else cpu. Pass an explicit 'cuda:N' to pin one card on a shared host.")
     ap.add_argument("--batch_size", type=int, default=64)
     ap.add_argument("--seq_max_len", type=int, default=200)
     ap.add_argument("--img_size", type=int, default=224)

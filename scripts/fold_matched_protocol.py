@@ -114,7 +114,8 @@ def free():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--device", default="auto",
+                    help="Device passed to TabPFN. 'auto' takes a visible GPU, else CPU. Pass an explicit 'cuda:N' to pin one card on a shared host.")
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     ap.add_argument("--strategies", nargs="+", default=["LP", "BR"])
     ap.add_argument("--n_bootstraps", type=int, default=2000)

@@ -151,7 +151,8 @@ def free():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", type=str, default="cuda:1")
+    ap.add_argument("--device", type=str, default="auto",
+                    help="Device passed to TabPFN. 'auto' takes a visible GPU, else CPU. Pass an explicit 'cuda:N' to pin one card on a shared host.")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--n_test", type=int, default=4000)
     ap.add_argument("--n_repeats", type=int, default=3)

@@ -37,6 +37,23 @@ dependencies:
       - mlflow==3.14.0
       - tqdm==4.70.0
 
+# Optional extras. Nothing in the main benchmark needs these; each is required
+# by exactly one analysis, so they are left out of the default environment.
+#
+#   Tree-ensemble baselines (scripts/tree_baselines_*.py), CPU only:
+#       pip install xgboost-cpu==3.2.0 catboost==1.2.10
+#     The CUDA-enabled xgboost 3.2.0 wheel aborts on any multiclass objective
+#     when CUDA_VISIBLE_DEVICES is empty, so the label-powerset arm needs the
+#     CPU build. The random forest comes from scikit-learn, already pinned above.
+#
+#   Per-descriptor direction analysis (scripts/descriptor_direction.py):
+#       pip install statsmodels==0.14.6
+#
+#   End-to-end pipeline timing (scripts/pipeline_timing.py), which re-measures
+#   feature extraction from raw sequence. Not needed for any accuracy number --
+#   the computed matrices ship in data/final/:
+#       pip install transformers==5.20.2 modlamp==4.3.3
+
 # Not installable by conda/pip — install separately (see docs/DATA.md):
 #   MMseqs2 18.8cc5c   homology stratification (scripts/homology_analysis.py)
 #                      conda install -c bioconda "mmseqs2=18.8cc5c"

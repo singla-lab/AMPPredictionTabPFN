@@ -144,7 +144,7 @@ def compute_oracle_probs(
 
 def main():
     parser = argparse.ArgumentParser(description="Experiment 2: Oracle ceiling for all strategies")
-    parser.add_argument("--device", type=str, default="cuda:0",
+    parser.add_argument("--device", type=str, default="auto",
                         help="Device for TabPFN (e.g. 'cuda:0', 'cuda:1', 'auto')")
     args = parser.parse_args()
 

@@ -114,7 +114,11 @@ def rank_of_target(scores: np.ndarray, target_pos: np.ndarray) -> np.ndarray:
         target_pos: (S,) column index of the target within each row.
     """
     tgt = scores[np.arange(len(scores)), target_pos][:, None]
-    # Ties count against the target, so the reported rank is conservative.
+    # Strictly-better scores only, so a tie AWARDS rank 1 to the target. This is
+    # the optimistic convention, not the conservative one. It is harmless while
+    # scores are continuous; it matters when a score is pinned to a constant, as
+    # happens to a label that has been conditioned on. scripts/pu_next_assay.py
+    # therefore counts ties and reports a conservative variant alongside.
     return 1 + (scores > tgt).sum(axis=1)
 
 

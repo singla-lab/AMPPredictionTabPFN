@@ -113,11 +113,11 @@ files, and `tests/test_feature_matrices.py` asserts it.
 
 | Family | Columns | Naming | How it was produced |
 |---|---:|---|---|
-| **PhysChem** | 10 | `Length`, `Charge`, `ChargeDensity`, `pI`, `InstabilityInd`, `Aromaticity`, `AliphaticInd`, `BomanInd`, `HydrophRatio`, `HydrophobicMoment` | the `peptides` library, with sequence-level scalars |
-| **AAC** | 20 | `AAC_{A..Y}` | amino-acid composition, `propy3` |
-| **CTD** | 147 | `{Property}_C_{1..3}`, `{Property}_T_{12,13,23}`, `{Property}_D_{1..3}_{0,25,50,75,100}` for 7 properties: Hydrophobicity, Volume, Polarity, Polarizability, Charge, SecondaryStruct, SolventAccessibility | `scripts/regen_ctd_fixed.py` |
-| **ESM** | 128 | `ESM_PCA_{0..127}` | ESM-2 embeddings, mean-pooled over residues, then PCA |
-| **AAIndex** | 15 | `AAIndex_PCA_{0..14}` | mean AAindex1 residue-property values per sequence, then PCA |
+| **PhysChem** | 10 | `Length`, `Charge`, `ChargeDensity`, `pI`, `InstabilityInd`, `Aromaticity`, `AliphaticInd`, `BomanInd`, `HydrophRatio`, `HydrophobicMoment` | modlAMP: the first nine from `GlobalDescriptor.calculate_all()` (molecular weight dropped), `HydrophobicMoment` from `PeptideDescriptor(seqs, 'eisenberg').calculate_moment()` |
+| **AAC** | 20 | `AAC_{A..Y}` | amino-acid composition, modlAMP `GlobalDescriptor.count_aa()` (fractions on 0–1, not percentages) |
+| **CTD** | 147 | `{Property}_C_{1..3}`, `{Property}_T_{12,13,23}`, `{Property}_D_{1..3}_{0,25,50,75,100}` for 7 properties: Hydrophobicity, Volume, Polarity, Polarizability, Charge, SecondaryStruct, SolventAccessibility | a per-sequence CTD routine in the original feature pipeline. `scripts/regen_ctd_fixed.py` regenerates it with corrected group definitions **into `data/final_v2/`** and leaves `data/final/` untouched |
+| **ESM** | 128 | `ESM_PCA_{0..127}` | ESM-2 embeddings, mean-pooled over all tokens, then PCA — see *Provenance* below |
+| **AAIndex** | 15 | `AAIndex_PCA_{0..14}` | mean AAindex1 residue-property values per sequence, then PCA — see *Provenance* below |
 | **Motif** | 5 | `motif_R_X_R`, `motif_RW_repeat`, `motif_RGD`, `motif_C_X3_C`, `motif_RKKR` | regex counts |
 | **Density** | 4 | `dens_Arg`, `dens_Trp`, `dens_Cys`, `dens_Pro` | residue count / length |
 | **Cleavage** | 1 | `cleavage_basic_pair_count` | count of adjacent basic residue pairs |
@@ -128,6 +128,66 @@ class, **transition** (`_T_`) the frequency of switches between classes at
 adjacent positions, and **distribution** (`_D_`) the sequence positions at which
 the first, 25%, 50%, 75% and 100% of a class are reached. So
 `Hydrophobicity_D_3_0` is a *spatial* descriptor, not a compositional one.
+
+The sequence-derived families above were regenerated from the `Sequence`
+column alone under modlAMP 4.3.0 and checked against the shipped matrices: the
+nine global scalars agree to `2.8e-14`, the 20 AAC columns to `9.7e-17`, the
+hydrophobic moment to `1.1e-16` and the 147 CTD columns to `1.1e-16` on fold 1
+and on the test fold. Agreement on fold 2 is looser — `1.2e-05` on the global
+scalars, `5.7e-08` on CTD — because `final_fold2` is stored at float32 precision
+while the other two splits carry float64 text. All of it is far below the
+float32 resolution the models actually consume.
+
+### Provenance of the ESM and AAindex blocks
+
+Both blocks end in a principal component analysis, and both of those were fitted
+on **fold 1 alone** (32,948 peptides) and applied unchanged to fold 2 and to the
+held-out fold. Neither sees a test peptide at fit time.
+
+**ESM — 128 columns.**
+
+| Property | Value |
+|---|---|
+| Checkpoint | `facebook/esm2_t12_35M_UR50D` (12 layers, hidden size 480) |
+| Parameters in the checkpoint | 33,995,044 total; 33,763,171 excluding `lm_head` |
+| Encoder | frozen, never fine-tuned |
+| Layer | per-residue hidden states of the **final** layer, after its terminal layer normalisation (`last_hidden_state`) |
+| Pooling | mean over **every non-padding token, the terminal `<cls>` and `<eos>` included** |
+| Truncation | none. `EsmTokenizer` sets no `max_length`, and the longest peptide in the benchmark is 250 residues (252 tokens) |
+| PCA | 480 → 128 components, fitted on fold 1 (`n_samples_ = 32948`), cumulative explained variance **96.1973%** |
+
+The pooling detail is worth stating precisely, because the obvious reading of
+"mean-pooled over residues" is the wrong one. A 10-residue peptide tokenises to
+12 tokens: `<cls>`, the ten residues, `<eos>`. Mean-pooling with the attention
+mask as-is therefore includes the two special tokens, and that is what produced
+the shipped matrix. Reconstructing the stored `ESM_PCA_*` columns from the
+checkpoint and the saved PCA agrees to `max|diff| = 3.95e-06` under that
+convention — float32 round-trip noise. Excluding the special tokens instead gives
+`4.66e-01`, and using the `<cls>` token alone gives `2.47`. If you reimplement
+this block, include them.
+
+**AAIndex — 15 columns.**
+
+| Property | Value |
+|---|---|
+| Source | AAindex1, `https://www.genome.jp/ftp/db/community/aaindex/aaindex1` |
+| SHA-256 of the archive used | `560f102dbee8ca9837186c4b2b93e253ea6efc58c88617234cef4e54bd61f676` |
+| Properties | 566 (566 `H` records, 566 `I` records, 566 terminators). The file states no release version. |
+| Missing values | 14 of the 566 × 20 = 11,320 property-by-residue entries are missing in the source database, spread over 13 properties |
+| Imputation | each missing cell takes the mean of that property over its own non-missing residues |
+| Per-peptide value | the mean of each property over the residues of the sequence, giving 566 values |
+| PCA | 566 → 15 components, cumulative explained variance **98.1788%** |
+
+The fold-1-only fit is not merely documented, it is measurable. Refitting the
+AAindex PCA on fold 1 and re-transforming reproduces the stored test columns to
+`max|diff| = 4.8e-12`; fitting instead on folds 1–2 gives `3.38`, and on all
+three splits `2.52`. The fold-1 hypothesis beats the alternatives by roughly
+eleven orders of magnitude, so there is no ambiguity about which split the
+transform saw.
+
+One storage quirk: `final_fold2` was written at float32 precision (7 significant
+digits) while `final_fold1` and `final_test` carry float64 text. `load_dataset`
+casts everything to float32, so the arrays the models consume are unaffected.
 
 ### Regenerating the CTD block
 

@@ -188,7 +188,9 @@ def main():
         # 2. Train PCC and get Joint Log-Likelihood
         print(f"  -> Fitting PCC model (4 labels) for seed {seed}...", flush=True)
         t_fit = time.perf_counter()
-        pcc = ProbabilisticClassifierChain(device="cuda:0", n_estimators=16, seed=seed)
+        # "auto" is src/models/base.py's own default: a visible GPU, else CPU.
+        # Pinning card 0 here would fail or contend on a shared multi-GPU host.
+        pcc = ProbabilisticClassifierChain(device="auto", n_estimators=16, seed=seed)
         pcc.fit(X_train, Y_train_4)
         print(f"     Fit time: {time.perf_counter() - t_fit:.1f}s", flush=True)
         

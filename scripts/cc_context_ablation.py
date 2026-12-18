@@ -93,7 +93,8 @@ def predict_chunked(model, X, chunk_size):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", type=str, default="cuda:1")
+    ap.add_argument("--device", type=str, default="auto",
+                    help="Device passed to TabPFN. 'auto' takes a visible GPU, else CPU. Pass an explicit 'cuda:N' to pin one card on a shared host.")
     ap.add_argument("--chunk_size", type=int, default=1000)
     ap.add_argument("--n_estimators", type=int, default=16)
     ap.add_argument("--n_bootstraps", type=int, default=2000)
