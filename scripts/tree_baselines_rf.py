@@ -36,9 +36,10 @@ n_estimators is NOT part of the sampled space. It is the most expensive axis, so
 it is fixed per stage (search --n_trees_search, refinement --n_trees_refine,
 final --n_trees_tuned, library default 100). The --stages tree_curve pass
 measures what that costs on the validation fold. A separate sweep of the selected
-configuration to 1,000 trees moved validation mAP-5 by at most 0.20 points across
-both transforms and both arms (binary relevance, fold 1: 66.95 at 200 trees,
-67.12 at 1,000), so the cap is not what separates these forests from TabPFN.
+configuration to 1,000 trees moved validation mAP-5 by at most 0.21 points across
+both transforms and both arms (the four deltas are 0.1698, 0.1525, 0.1980 and
+0.2022; binary relevance, fold 1: 66.95 at 200 trees, 67.12 at 1,000), so the
+cap is not what separates these forests from TabPFN.
 
 CPU only: scikit-learn's forest has no GPU path, so there is no --device. The
 published numbers are from scikit-learn 1.7.2. The fitted trees are fully
@@ -51,7 +52,9 @@ property of the original run too, not something introduced here.
 One deviation from the run that produced the published numbers: it picked the
 final tuned tree count by projecting fit cost against a wall-clock budget and
 arrived at 200. Here 200 is simply the default of --n_trees_tuned, so the tuned
-arm no longer depends on how fast the machine is. Nothing else changed.
+arm no longer depends on how fast the machine is. Nothing else about the
+fitting or the metric changed; the only other difference is thread pinning,
+described above.
 
 Reads data/final/ only. Writes results/analysis_v2/tree_baselines/randomforest/;
 cached probability matrices under preds/ are reused only after their SHA-256 and
@@ -364,10 +367,13 @@ def main():
     ap.add_argument("--tree_curve_points", type=int, nargs="+", default=None,
                     help="Tree counts for the sensitivity pass. Default: the search, "
                          "library-default and final tuned counts.")
-    ap.add_argument("--n_jobs", type=int, default=-1,
-                    help="Forest parallelism. The fitted trees do not depend on it; "
-                         "thread-order accumulation inside predict_proba can still "
-                         "move a metric's last decimals.")
+    ap.add_argument("--n_jobs", type=int, default=12,
+                    help="Forest parallelism. Default 12, the value the published "
+                         "run pinned, so a bare run matches it and does not take "
+                         "every core of a shared machine; pass -1 for all cores. "
+                         "The fitted trees do not depend on it; thread-order "
+                         "accumulation inside predict_proba can still move a "
+                         "metric's last decimals.")
     ap.add_argument("--stages", nargs="+", default=["default", "tuned", "tree_curve"],
                     choices=["default", "tuned", "tree_curve"],
                     help="A partial run writes partial tables; run every stage to "

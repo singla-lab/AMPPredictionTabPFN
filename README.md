@@ -242,8 +242,9 @@ because every contrast it computes has a joint arm on one side.
 *Discussion and the supplementary "Where the accuracy comes from".*
 
 ```bash
-python scripts/random_init_control.py --device cuda:0         # architecture at its own init
-python scripts/shuffled_context_control.py --device cuda:0    # checkpoint kept, labels permuted
+python scripts/random_init_control.py                         # architecture at its own init
+python scripts/shuffled_context_control.py --stage fit        # checkpoint kept, labels permuted
+python scripts/shuffled_context_control.py --stage analyze    # score the permuted runs
 ```
 
 ### Stage 8 — conventional tree-ensemble baselines

@@ -45,7 +45,7 @@ Caveats that matter for reading the numbers
    seeds: nothing here carries permutation-level error bars. That applies to the
    small arm1-vs-arm2 deltas and equally to the floor-to-real headroom
    fractions. Mitigating but not a substitute: the six BR draws across the two
-   arms all land between +0.034 and +0.040 mAP-5 above the floor.
+   arms all land between +0.033 and +0.041 mAP-5 above the floor.
 2. The prevalence floor is a label-free AND feature-blind null, while the
    shuffled-context model is label-free but still feature-aware: it sees all 330
    descriptors of every context and test row. The stricter reference is what a

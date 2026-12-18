@@ -150,7 +150,7 @@ permuted-control values changed; no other row of the table did.
 | "Context-size scaling sweep" — n ∈ {250, 1250, 6250, 31250, 65870} for BR / LP / CC | `scripts/scaling_analysis.py --strategy all` | yes | `results/scaling_benchmark/` |
 | "Homology stratification under the matched protocol" | `scripts/homology_bands_rebuild.py --protocol matched` | cache-only | `results/analysis_v2/homology_bands/` |
 | "Per-activity feature-group attribution" | a view on `scripts/feature_group_attribution.py` output — see §3.4 above | cache-only | `results/analysis_v2/feature_attribution/` |
-| "Where the accuracy comes from" — the prevalence floor, the random-initialisation arm, the shuffled-context arm and the pre-trained checkpoint on one axis | `scripts/random_init_control.py`, `scripts/shuffled_context_control.py` | yes | `results/analysis_v2/accuracy_source/` |
+| "Where the accuracy comes from" — the prevalence floor, the random-initialisation arm, the shuffled-context arm and the pre-trained checkpoint on one axis | `scripts/random_init_control.py`, `scripts/shuffled_context_control.py` | yes | `results/analysis_v2/random_init/` and `results/analysis_v2/shuffled_context/` |
 | "The multi-label transforms, with a worked example" | `src/models/` (the worked example is illustrative, no code) | — | — |
 
 ---
